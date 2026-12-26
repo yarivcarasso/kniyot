@@ -206,12 +206,48 @@ function row(it){
   b.onclick=function(){
     if(it.done)return act([{t:'set',id:it.id,done:false}]);
     if(pend[it.id]){clearTimeout(pend[it.id]);delete pend[it.id];}
-    else pend[it.id]=setTimeout(function(){toCart([it.id]);},WAIT);
+    else{
+      pend[it.id]=setTimeout(function(){toCart([it.id]);},WAIT);
+      sound(state.items.every(function(x){return x.done||pend[x.id];}));
+    }
     render();
   };
   m.setAttribute('aria-label','עריכת '+it.text);
   m.onclick=function(){openEdit(it);};
   li.append(b,el('span','name',it.text),m);return li;
+}
+// צלילים: צלצול קצר בכל סימון, ומחיאות כפיים כשסומן הפריט האחרון. נוצרים בקוד, בלי קבצים
+var AC=null;
+function ding(c,t){
+  [[1319,0],[1760,.11]].forEach(function(n){
+    var o=c.createOscillator(),g=c.createGain(),s=t+n[1];
+    o.type='triangle';o.frequency.value=n[0];
+    g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.45,s+.008);g.gain.exponentialRampToValueAtTime(.001,s+.35);
+    o.connect(g);g.connect(c.destination);o.start(s);o.stop(s+.36);
+  });
+}
+function claps(c,t){
+  var R=c.sampleRate,D=3.5,b=c.createBuffer(2,R*D,R),A=[b.getChannelData(0),b.getChannelData(1)],top=0;
+  for(var p=0;p<24;p++){
+    var pan=Math.random(),gap=.17+Math.random()*.09,q=2*Math.PI*(800+Math.random()*1500)/R,k=.93,vol=.4+Math.random()*.6;
+    for(var x=Math.random()*.35;x<D-.1;x+=gap*(.88+Math.random()*.24)){
+      var fade=Math.min(1,x/.3+.3)*Math.min(1,(D-x)/1.3),y1=0,y2=0,at=Math.floor(x*R),len=Math.floor(R*.045);
+      for(var i=0;i<len;i++){
+        var y=(Math.random()*2-1)*Math.exp(-i/(R*.007))+2*k*Math.cos(q)*y1-k*k*y2;y2=y1;y1=y;
+        A[0][at+i]+=y*vol*fade*(1-pan*.7);A[1][at+i]+=y*vol*fade*(.3+pan*.7);
+      }
+    }
+  }
+  A.forEach(function(a){for(var i=0;i<a.length;i++)top=Math.max(top,Math.abs(a[i]));});
+  A.forEach(function(a){for(var i=0;i<a.length;i++)a[i]*=.9/top;});
+  var s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(t);
+}
+function sound(all){
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    var play=function(){ding(AC,AC.currentTime+.01);if(all)claps(AC,AC.currentTime+.45);};
+    if(AC.state==='running')play();else AC.resume().then(play,function(){});
+  }catch(e){}
 }
 // רק הריבוע מסמן. פריט מסומן נשאר במקומו כמה שניות, ולחיצה נוספת מבטלת, ורק אז הוא עובר לעגלה
 var WAIT=6000,pend={};
