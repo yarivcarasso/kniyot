@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>רשימת קניות</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="קניות">
+<script>/* באייפון הקיצור במסך הבית שומר את הקישור המלא רק בלי manifest */if('standalone' in navigator)document.querySelector('[rel=manifest]').remove();</script>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#ffffff">
+<style>
+:root{--bg:#fff;--card:#fff;--ink:#000;--soft:#595959;--line:#ddd;--sign:#000;--on:#fff;--area:#d0021b;--add:#000;--addink:#fff;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.4 Rubik,Arial,sans-serif}
+button,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
+.wrap{max-width:620px;margin:0 auto;padding:0 14px}
+header{position:sticky;top:0;z-index:2;background:#fff;color:#000;padding:10px 0 12px;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+h1{font-size:21px;font-weight:700;margin:0}
+#status{font-size:14px;flex:1}
+.logo{height:36px;width:auto;flex:none}
+form{display:flex;gap:8px}
+#in{scrollbar-width:none;flex:1;min-width:0;height:50px;resize:none;border:1.5px solid #000;border-radius:10px;padding:12px;background:var(--card);color:var(--ink)}
+#in::placeholder{color:var(--soft)}
+.add{border:0;border-radius:10px;background:var(--add);color:var(--addink);font-weight:700;padding:0 20px;min-height:50px}
+main{padding-top:14px;padding-bottom:110px}
+section{margin-bottom:16px}
+h2{margin:0;color:var(--area);font-size:20px;font-weight:700;padding:0 2px 4px}
+h2 .ic{margin-inline-start:8px;font-size:25px;font-weight:400;vertical-align:-2px}
+ul{list-style:none;margin:0;padding:0;border-top:1.5px solid #000}
+li{display:flex;align-items:stretch}
+li+li{border-top:1px solid var(--line)}
+.tick{flex:none;width:52px;min-height:54px;display:flex;align-items:center;background:none;border:0;padding:0 2px}
+.name{flex:1;min-width:0;align-self:center;padding:12px 0;overflow-wrap:anywhere}
+.box{flex:none;width:25px;height:25px;border:2px solid var(--sign);border-radius:7px;display:grid;place-items:center;color:var(--on);font-size:16px}
+.done .box{background:var(--sign)}
+.done .name{text-decoration:line-through;color:var(--soft)}
+.more{border:0;background:none;color:var(--soft);width:52px;font-size:22px}
+.empty{text-align:center;color:var(--soft);padding:50px 16px}
+.empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+#cart{margin-top:26px}
+#hours{margin-bottom:8px;font-size:15px}
+#hours summary{padding:6px 0}
+#hours table{border-collapse:collapse}
+#hours td{padding:3px 0 3px 22px}
+#hours .today{font-weight:700}
+#hours p{margin:8px 0}
+#hours a{color:inherit}
+summary{cursor:pointer;padding:10px 4px;font-weight:500}
+.plain{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 16px;min-height:48px}
+#clear{margin-top:10px;width:100%}
+#toast{position:fixed;bottom:18px;left:14px;right:14px;max-width:592px;margin:auto;background:#000;color:#fff;border-radius:12px;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;z-index:5}
+#toast button{border:0;background:none;color:#fff;text-decoration:underline;font-weight:700;padding:8px;min-height:44px}
+#sheet{position:fixed;inset:0;background:#0009;z-index:9;display:flex;align-items:flex-end;justify-content:center}
+#panel{background:var(--card);width:100%;max-width:620px;border-radius:18px 18px 0 0;padding:20px 16px 26px}
+label{display:block;font-size:15px;color:var(--soft);margin-bottom:14px}
+#eText,#eCat{display:block;width:100%;height:50px;margin-top:4px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:18px}
+.acts{display:flex;gap:8px}.acts .add{flex:1}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><h1>רשימת קניות</h1><span id="status" role="status"></span><img class="logo" alt="רמי לוי" src="data:image/png;base64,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"></div>
+  <details id="hours"><summary id="hNow"></summary><table id="hT"></table>
+    <p>סניף ביג חיפה, בר יהודה 111. טלפון <a href="tel:048409810" target="_top" dir="ltr">04-8409810</a><br>בחורף, בחגים ובערבי חג השעות עשויות להשתנות, כדאי להתקשר.</p></details>
+  <form id="f"><textarea id="in" rows="1" aria-label="מה לקנות" placeholder="חלב, 2 עגבניות, אורז" enterkeyhint="done"></textarea><button class="add">הוספה</button></form>
+</div></header>
+<main class="wrap">
+  <div id="list"></div>
+  <details id="cart" hidden><summary id="cartT"></summary><ul id="cartL"></ul><button class="plain" id="clear">סיימנו, לרוקן את העגלה</button></details>
+</main>
+<div id="toast" role="status" hidden><span id="tMsg"></span><button id="tUndo">ביטול</button></div>
+<div id="sheet" hidden><div id="panel" role="dialog" aria-modal="true" aria-label="עריכת פריט">
+  <label>שם הפריט<input id="eText" maxlength="120"></label>
+  <label>אזור בסופר<select id="eCat"></select></label>
+  <div class="acts"><button class="add" id="eSave">שמירה</button><button class="plain" id="eDel">מחיקה</button><button class="plain" id="eClose">סגירה</button></div>
+</div></div>
+<script>
+// סדר האזורים = סדר ההליכה בסופר. לשינוי הסדר מזיזים שורה. [קוד, שם, מילים מזהות]
+var CATS = [
+['veg','ירקות','ירקות,ירק,עגבניה,עגבניות,מלפפון,פלפל,פלפלים,גמבה,חסה,כרוב,כרובית,ברוקולי,גזר,בצל,בצלים,שום,תפוח אדמה,תפוחי אדמה,תפוד,תפודים,בטטה,קישוא,זוקיני,חציל,סלק,צנון,צנונית,קולרבי,שומר,סלרי,דלעת,דלורית,ארטישוק,אספרגוס,פטריה,פטריות,שמפיניון,אבוקדו,תרד,קייל,רוקט,עלי בייבי,נבטים,כרישה,לפת,במיה,שעועית ירוקה,קלח תירס,קלחי תירס,תירס טרי,פלפל חריף,סלט ירוק,ג׳ינג׳ר,זנגביל'],
+['fruit','פירות','פירות,פרי,תפוח,תפוחים,תפוח עץ,תפוחי עץ,בננה,תפוז,קלמנטינה,מנדרינה,אשכולית,פומלה,פומלית,לימון,ליים,אגס,ענבים,אבטיח,מלון,אפרסק,נקטרינה,משמש,שזיף,דובדבן,תות,תותים,תות שדה,אוכמניות,פטל,מנגו,אננס,קיווי,רימון,אפרסמון,תאנים,תאנה,פסיפלורה,ליצי,תמר,תמרים,גויאבה,שסק'],
+['herb','עשבי תיבול','עשבי תיבול,פטרוזיליה,כוסברה,שמיר,נענע,בזיליקום,ריחן,עירית,בצל ירוק,רוזמרין,תימין,טימין,מרווה,לואיזה,עלי סלרי,למון גראס,אורגנו טרי'],
+['meat','בשר','בשר,בשר טחון,עוף,חזה עוף,כרעיים,שוקיים,פרגית,פרגיות,כנפיים,הודו,סטייק,אנטריקוט,המבורגר,קבב,צלי,אסאדו,כבש,טלה,כבד,שניצל,שניצלים,פולקע,אוסובוקו,קציצות,דג,דגים,סלמון,דניס,לברק,אמנון,מושט,פילה,בקר,חזה הודו,טחון'],
+['deli','מעדניית גבינות','מעדניה,גבינה צהובה,גבינות,גבינה במשקל,גאודה,אמנטל,פרמזן,פרמז׳ן,בולגרית,צפתית,פטה,מוצרלה,ברי,קממבר,רוקפור,גבינה כחולה,גבינת עיזים,גבינת כבשים,חלומי,קשקבל,צ׳דר,עמק,גבינה מגורדת,לאבנה במשקל,מנצ׳גו,פקורינו'],
+['bake','מאפים','מאפים,מאפה,לחם,לחמניה,לחמניות,חלה,חלות,פיתה,באגט,ג׳בטה,טורטיה,לאפה,קרואסון,בורקס,רוגלך,עוגה,עוגות,עוגת שמרים,פוקצ׳ה,טוסט,בייגל,פירורי לחם,מצות,סופגניה,סופגניות,עוגת,לחם פרוס'],
+['spice','תבלינים','תבלין,תבלינים,פלפל שחור,פלפל לבן,פלפל אנגלי,פפריקה,כמון,כורכום,קינמון,אורגנו,זעתר,סומק,ציפורן,הל,אגוז מוסקט,קארי,בהרט,חוויאג׳,ראס אל חנות,צ׳ילי,עלי דפנה,אבקת מרק,מרק עוף,שום גבישי,אבקת שום,אבקת בצל,שומשום,ג׳ינג׳ר טחון,שטה'],
+['dairy','מקרר גבינות','קוטג׳,גבינה,גבינה לבנה,גבינת שמנת,שמנת,שמנת חמוצה,שמנת מתוקה,שמנת לבישול,יוגורט,מעדן,מעדנים,מילקי,דני,אקטיביה,לבן,אשל,גיל,לאבנה,לבנה,חמאה,מרגרינה,ריקוטה,מסקרפונה,טופו,חומוס,סלט חומוס,סלט חצילים,סלט,סלטים,טחינה מוכנה,סקי,נפוליאון,פילדלפיה,קרם פרש,קפיר,בצק,בצק עלים,בצק פריך,מוצרלה בייבי,בייבי מוצרלה,שמרים טריים'],
+['cold','נקניקים','נקניק,נקניקים,נקניקיה,נקניקיות,פסטרמה,סלמי,קבנוס,חזה הודו מעושן,שינקן,פסטרמה הודו,צ׳וריסו,סלמון מעושן,דג מעושן,נתחי הודו'],
+['milk','חלב','חלב,חלב סויה,חלב שקדים,חלב שיבולת שועל,משקה סויה,משקה שקדים,משקה שיבולת שועל,שוקו,חלב עמיד,חלב נטול לקטוז'],
+['egg','ביצים','ביצה,ביצים,תבנית ביצים'],
+['paper','ניירות','נייר טואלט,נייר סופג,נייר ידיים,מגבות נייר,טישו,טישיו,ממחטות,ממחטות נייר,ניירות,נייר,סופג'],
+['disp','כלים חד פעמיים','חד פעמי,חד פעמיים,צלחות,צלחות חד פעמיות,כוסות,כוסות חד פעמיות,סכום חד פעמי,מזלגות,כפות,כפיות,סכינים,מפיות,מפת שולחן,מפה,קשים,קשיות,נייר אפיה,נייר אפייה,נייר כסף,רדיד אלומיניום,אלומיניום,ניילון נצמד,שקיות סנדוויץ׳,שקיות אוכל,שקיות הקפאה,שקיות,תבניות אלומיניום,תבניות,קיסמים,נרות'],
+['clean','מוצרי ניקוי','אקונומיקה,סבון כלים,נוזל כלים,סבון רצפה,נוזל רצפות,נוזל רצפה,אבקת כביסה,ג׳ל כביסה,נוזל כביסה,קפסולות כביסה,קפסולות לכביסה,אבקה לכביסה,ג׳ל לכביסה,נוזל לכביסה,מרכך לכביסה,מרכך,מרכך כביסה,מסיר כתמים,מסיר שומנים,מסיר אבנית,טבליות למדיח,מדיח,קפסולות למדיח,מלח למדיח,ספוג,ספוגים,ספוגיות,סקוץ׳,סמרטוט,מטליות,שקיות אשפה,שקיות זבל,ספריי ניקוי,חומר ניקוי,מטהר אוויר,מגב,מטאטא,כפפות,סנט מוריץ,פיירי,סוד לבן,נקה 7,מנקה חלונות'],
+['toil','טואלטיקה','שמפו,מרכך שיער,מסכת שיער,סבון,סבון גוף,אל סבון,סבון ידיים,ג׳ל רחצה,דאודורנט,משחת שיניים,מברשת שיניים,מברשות שיניים,מי פה,חוט דנטלי,סכיני גילוח,קצף גילוח,ג׳ל גילוח,גילוח,קרם,קרם ידיים,קרם גוף,קרם פנים,קרם הגנה,תחבושות,תחבושות היגייניות,טמפונים,תחתוניות,חיתולים,מגבונים,מגבונים לחים,צמר גפן,מקלוני אוזניים,פלסטרים,פדים,ג׳ל שיער'],
+['snack','חטיפים','חטיף,חטיפים,במבה,ביסלי,תפוצ׳יפס,צ׳יפס,דוריטוס,אפרופו,פופקורן,בייגלה,קרקר,קרקרים,פריכיות,פיצוחים,גרעינים,בוטנים,אגוזים,אגוזי מלך,שקדים,קשיו,פיסטוק,פקאן,צימוקים,חמוציות,פירות יבשים,חטיף אנרגיה,פתית,פתית שום,פרינגלס'],
+['flour','קמח, סוכר ומלח','קמח,קמח תירס,סוכר,סוכר חום,אבקת סוכר,סוכר וניל,מלח,אבקת אפיה,אבקת אפייה,סודה לשתיה,סודה לשתייה,שמרים,שמרים יבשים,קורנפלור,תמצית וניל,וניל,קקאו,סולת,פודינג,אינסטנט פודינג,ג׳לטין,קוקוס,שוקולד ציפס,שוקולד צ׳יפס,סוכריות לעוגה,ממתיק,סוכרזית,סטיביה,ג׳לי'],
+['grain','דגנים, אורז וקטניות','אורז,עדשים,שעועית,שעועית לבנה,שעועית שחורה,גרגרי חומוס,חומוס יבש,אפונה יבשה,פול יבש,קינואה,בורגול,כוסמת,גריסים,שיבולת שועל,קוואקר,דוחן,קטניות,קיטניות,דגנים,פריקה,תירס לפופקורן,סויה,פול,צ׳יה,זרעי צ׳יה,פשתן'],
+['pasta','פסטה ופתיתים','פסטה,ספגטי,פתיתים,פנה,מקרוני,אטריות,קוסקוס,לזניה,נודלס,אטריות אורז,ניוקי,רביולי,טורטליני,פוזילי,לינגוויני,פטוצ׳יני,שקדי מרק'],
+['sweet','ממתקים ועוגיות','ממתק,ממתקים,שוקולד,שוקולד חלב,עוגיה,עוגיות,וופל,וופלים,סוכריה,סוכריות,מסטיק,גומי,מרשמלו,חלבה,ביסקוויט,ביסקוויטים,פתי בר,אוראו,קינדר,טופי,סוכריות גומי,עוגיות שוקולד,פסק זמן,כיף כף,קליק,מקופלת,מרציפן,בונבוניירה,טורטית'],
+['cans','שימורים','שימורים,שימורי,טונה,תירס,רסק עגבניות,רסק,עגבניות מרוסקות,עגבניות קצוצות,עגבניות משומרות,עגבניות מיובשות,מלפפון חמוץ,מלפפונים חמוצים,מלפפון במלח,מלפפונים במלח,חמוצים,חלב קוקוס,קרם קוקוס,סרדינים,אנשובי,פטריות משומרות,אפונה וגזר,אפונה,זיתים,זית,זיתים בקופסה,שעועית ברוטב,שעועית ברוטב עגבניות,שעועית אפויה,קופסת זיתים,לפתן,רוטב,רוטב סויה,רוטב עגבניות,רוטב פסטה,קטשופ,מיונז,חרדל,טחינה,טחינה גולמית,שמן,שמן זית,חומץ,דבש,סילאן,ריבה,ממרח,חמאת בוטנים,נוטלה,פסטו,סויה סוס,צ׳ילי מתוק,מייפל,חומץ בלסמי,מיץ לימון'],
+['cereal','קורנפלקס','קורנפלקס,דגני בוקר,גרנולה,מוזלי,כריות,צ׳יריוס,ברנפלקס,פיטנס,שוגי,דגני ילדים,נסקוויק,קוקומן'],
+['frozen','קפואים','קפוא,קפואה,קפואים,קפואות,שניצל תירס,גלידה,ארטיק,ארטיקים,קרטיב,פיצה,פיצה קפואה,מלאווח,ג׳חנון,קרח'],
+['drink','שתייה, קפה ותה','מים,מים מינרליים,סודה,מי סודה,קולה,זירו,ספרייט,פאנטה,מיץ,מיץ תפוזים,מיץ ענבים,תרכיז,פטל תרכיז,יין,בירה,וודקה,ויסקי,קפה,קפה שחור,נס קפה,קפסולות,קפסולות קפה,תה,חליטה,תה ירוק,משקה,משקה אנרגיה,אייס טי,נביעות,מי עדן,טוניק,לימונדה'],
+['other','שונות','']
+];
+var ICON = {veg:'🥕',fruit:'🍎',herb:'🌿',meat:'🥩',deli:'🧀',bake:'🥖',spice:'🌶️',dairy:'🧀🧈',cold:'🌭',milk:'🥛',egg:'🥚',paper:'🧻',disp:'🥤',clean:'🧽',toil:'🧴',snack:'🍿',flour:'🧂',grain:'🍚',pasta:'🍝',sweet:'🍫',cans:'🥫',cereal:'🥣',frozen:'🍦',drink:'🧃',other:'🛒'};
+var FROZEN = {'קפוא':1,'קפואה':1,'קפואימ':1,'קפואות':1};
+var UNITS = {}; 'קילו קג ק״ג גרם ליטר מל חבילה חבילת חבילות יחידה יחידות קרטון קרטוני בקבוק בקבוקי בקבוקים שקית שקיק צרור צרורות מארז מארזי חצי רבע שלוש ארבע חמש שני שתי שתיים אחד אחת כמה קצת עוד'.split(' ').forEach(function(u){UNITS[plain(u)]=1;});
+function plain(s){
+  return s.replace(/[\u0591-\u05C7]/g,'').replace(/["'`׳״’‘”“]/g,'').toLowerCase()
+    .replace(/ך/g,'כ').replace(/ם/g,'מ').replace(/ן/g,'נ').replace(/ף/g,'פ').replace(/ץ/g,'צ');
+}
+function words(s){return plain(s).replace(/[^\u05D0-\u05EAa-z0-9%]+/g,' ').trim().split(' ').filter(Boolean);}
+function stem(w){var m=w.replace(/(יות|ימ|ות|יה|ה|ת|י)$/,'');return m.length>=3?m:w;}
+// השם בלי כמויות: משמש לזיהוי כפילויות וללמידה
+function keyOf(s){
+  var w=words(s), k=w.filter(function(x){return !UNITS[x]&&!/^[0-9.%x]+$/.test(x);});
+  return (k.length?k:w).map(stem).join(' ');
+}
+var EXACT={}, STEM={};
+CATS.forEach(function(c){c[2].split(',').forEach(function(p){
+  var w=words(p); if(!w.length)return;
+  EXACT[w.join(' ')]=c[0]; var s=w.map(stem).join(' '); if(!STEM[s])STEM[s]=c[0];
+});});
+// בעברית שם העצם המרכזי בא ראשון (רוטב עגבניות, שוקולד חלב), ולכן הביטוי המוקדם והארוך ביותר קובע
+function classify(text, learned){
+  var key=keyOf(text);
+  if(learned && learned[key])return learned[key];
+  var w=words(text).filter(function(x){return !UNITS[x]||EXACT[x];});
+  if(w.some(function(x){return FROZEN[x];}))return 'frozen';
+  for(var i=0;i<w.length;i++)for(var n=Math.min(4,w.length-i);n>0;n--){
+    var part=w.slice(i,i+n), e=EXACT[part.join(' ')]||STEM[part.map(stem).join(' ')];
+    if(!e && /^[הו]/.test(part[0]) && part[0].length>3){
+      var q=[part[0].slice(1)].concat(part.slice(1)); e=EXACT[q.join(' ')]||STEM[q.map(stem).join(' ')];
+    }
+    if(e)return e;
+  }
+  return 'other';
+}
+function split(s){return s.split(/[\n,;،]+/).map(function(x){return x.replace(/^[\s\-•*·▪☐✓✔.]+/,'').trim();}).filter(Boolean);}
+
+var $=function(i){return document.getElementById(i);};
+var mem={};
+function load(k,d){try{var v=localStorage.getItem('shop.'+k);return v?JSON.parse(v):d;}catch(e){return mem[k]||d;}}
+function save(k,v){mem[k]=v;try{localStorage.setItem('shop.'+k,JSON.stringify(v));}catch(e){}}
+var GAS=typeof google!=='undefined'&&google.script&&google.script.run;
+// בדף העצמאי קוד הרשימה מגיע מהקישור עצמו (#k=...), ולכן הוא לא כתוב בקוד הציבורי
+var KEY=(/[#&]k=([\w-]{20,})/.exec(location.hash)||[])[1]||(GAS?'':load('key',''));
+if(KEY&&!GAS)save('key',KEY);
+var LIVE=GAS||KEY;
+function send(ops,ok,fail){
+  if(GAS)return google.script.run.withSuccessHandler(ok).withFailureHandler(fail).sync(ops);
+  var c=new AbortController(),t=setTimeout(function(){c.abort();},25000);
+  fetch('https://script.google.com/macros/s/'+KEY+'/exec',{method:'POST',body:JSON.stringify(ops),credentials:'omit',signal:c.signal})
+    .then(function(r){return r.json();}).then(function(s){if(!s.items)throw 0;return s;})
+    .then(function(s){clearTimeout(t);ok(s);},function(){clearTimeout(t);fail();});
+}
+var state=load('state',{items:[],learned:{}}), queue=load('queue',[]), busy=false, editing=null, undo=null, timer, again;
+
+function applyOp(st,o){
+  if(o.t==='learn'){st.learned[o.key]=o.cat;return;}
+  var i=st.items.findIndex(function(x){return x.id===o.id;});
+  if(o.t==='del'){if(i>=0)st.items.splice(i,1);return;}
+  if(i<0){if(o.t!=='add')return;st.items.push({id:o.id,ts:Date.now(),done:0});i=st.items.length-1;}
+  var it=st.items[i];
+  if(o.text!==undefined)it.text=o.text;
+  if(o.cat!==undefined)it.cat=o.cat;
+  if(o.done!==undefined)it.done=o.done?Date.now():0;
+}
+function act(ops){
+  ops.forEach(function(o){applyOp(state,o);queue.push(o);});
+  save('state',state);save('queue',queue);render();push();
+}
+function push(){
+  if(!LIVE){queue=[];save('queue',queue);return;}
+  if(busy)return;
+  busy=true;clearTimeout(again);var sent=queue.length;
+  send(queue.slice(0,sent),function(st){
+    busy=false;queue=queue.slice(sent);
+    queue.forEach(function(o){applyOp(st,o);});
+    var changed=JSON.stringify(st)!==JSON.stringify(state);
+    state=st;save('state',state);save('queue',queue);
+    $('status').textContent=queue.length?'שומר…':'';
+    if(changed)render();
+    if(queue.length)push();
+  },function(){
+    busy=false;
+    $('status').textContent=queue.length?'אין קליטה, יישמר כשתחזור':'אין קליטה';
+    again=setTimeout(push,8000);
+  });
+}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
+function row(it){
+  var on=it.done||pend[it.id];
+  var li=el('li',on?'done':''), b=el('button','tick'), m=el('button','more','⋮');
+  b.type=m.type='button';
+  b.append(el('span','box',on?'✓':''));
+  b.setAttribute('aria-pressed',!!on);b.setAttribute('aria-label',it.text+' בעגלה');
+  b.onclick=function(){
+    if(it.done)return act([{t:'set',id:it.id,done:false}]);
+    if(pend[it.id]){clearTimeout(pend[it.id]);delete pend[it.id];}
+    else pend[it.id]=setTimeout(function(){toCart([it.id]);},WAIT);
+    render();
+  };
+  m.setAttribute('aria-label','עריכת '+it.text);
+  m.onclick=function(){openEdit(it);};
+  li.append(b,el('span','name',it.text),m);return li;
+}
+// רק הריבוע מסמן. פריט מסומן נשאר במקומו כמה שניות, ולחיצה נוספת מבטלת, ורק אז הוא עובר לעגלה
+var WAIT=6000,pend={};
+function toCart(ids){
+  ids.forEach(function(id){clearTimeout(pend[id]);delete pend[id];});
+  if(ids.length)act(ids.map(function(id){return {t:'set',id:id,done:true};}));
+}
+function render(){
+  var open=state.items.filter(function(x){return !x.done;}), done=state.items.filter(function(x){return x.done;});
+  var L=$('list');L.textContent='';
+  CATS.forEach(function(c){
+    var its=open.filter(function(x){return x.cat===c[0]||(c[0]==='other'&&!CATS.some(function(k){return k[0]===x.cat;}));});
+    if(!its.length)return;
+    its.sort(function(a,b){return a.ts-b.ts;});
+    var s=el('section'),u=el('ul');var h=el('h2','',c[1]),ic=el('span','ic',ICON[c[0]]);ic.setAttribute('aria-hidden','true');h.append(ic);s.append(h,u);
+    its.forEach(function(x){u.append(row(x));});L.append(s);
+  });
+  if(!open.length){var e=el('div','empty');e.append(el('b','',done.length?'הכול בעגלה':'הרשימה ריקה'),el('span','',done.length?'':'כתבו למעלה מה חסר בבית. אפשר כמה פריטים יחד, עם פסיק ביניהם.'));L.append(e);}
+  document.querySelector('h1').textContent=open.length?'רשימת קניות ('+open.length+')':'רשימת קניות';
+  $('cart').hidden=!done.length;$('cartT').textContent='בעגלה ('+done.length+')';
+  var C=$('cartL');C.textContent='';done.sort(function(a,b){return b.done-a.done;}).forEach(function(x){C.append(row(x));});
+}
+function toast(msg,fn){
+  clearTimeout(timer);$('tMsg').textContent=msg;undo=fn;$('tUndo').hidden=!fn;$('toast').hidden=false;
+  timer=setTimeout(function(){$('toast').hidden=true;},5000);
+}
+$('tUndo').onclick=function(){$('toast').hidden=true;if(undo)undo();};
+function newId(){return (Date.now().toString(36)+Math.random().toString(36).slice(2,9)).slice(0,20);}
+function addText(s){
+  var ops=[],dup=[],un=[],seen={};
+  state.items.forEach(function(x){if(!x.done)seen[keyOf(x.text)]=x;});
+  split(s).forEach(function(t){
+    t=t.slice(0,120);var k=keyOf(t),old=seen[k];
+    if(old){if(/\d/.test(t)&&t!==old.text){ops.push({t:'set',id:old.id,text:t});old={id:old.id,text:t};seen[k]=old;}else dup.push(t);return;}
+    var o={t:'add',id:newId(),text:t,cat:classify(t,state.learned)};
+    ops.push(o);seen[k]=o;if(o.cat==='other')un.push(t);
+  });
+  if(ops.length)act(ops);
+  if(un.length)toast('לא זיהיתי: '+un.join(', ')+'. אפשר לבחור אזור בשלוש הנקודות');
+  else if(dup.length)toast('כבר ברשימה: '+dup.join(', '));
+}
+$('f').onsubmit=function(e){e.preventDefault();addText($('in').value);$('in').value='';$('in').focus();};
+$('in').onkeydown=function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('f').onsubmit(e);}};
+CATS.forEach(function(c){var o=el('option','',c[1]);o.value=c[0];$('eCat').append(o);});
+function openEdit(it){editing=it;$('eText').value=it.text;$('eCat').value=it.cat;$('sheet').hidden=false;$('eCat').focus();}
+function closeEdit(){$('sheet').hidden=true;editing=null;}
+$('eSave').onclick=function(){
+  var t=$('eText').value.trim(),c=$('eCat').value,it=editing;if(!t)return;
+  var ops=[{t:'set',id:it.id,text:t,cat:c}];
+  if(c!==it.cat){ops.push({t:'learn',key:keyOf(t),cat:c});toast('נשמר. בפעם הבאה זה יסתדר לבד');}
+  closeEdit();act(ops);
+};
+$('eDel').onclick=function(){
+  var it=editing;closeEdit();act([{t:'del',id:it.id}]);
+  toast(it.text+' נמחק',function(){act([{t:'add',id:newId(),text:it.text,cat:it.cat}]);});
+};
+$('eClose').onclick=closeEdit;
+$('sheet').onclick=function(e){if(e.target===$('sheet'))closeEdit();};
+document.onkeydown=function(e){if(e.key==='Escape')closeEdit();};
+$('clear').onclick=function(){act(state.items.filter(function(x){return x.done;}).map(function(x){return {t:'del',id:x.id};}));$('toast').hidden=true;};
+// שעות הסניף מתוך rami-levy.co.il/he/stores, נבדק 26.12.2026. 0 = יום ראשון
+var HOURS=['08:00–22:00','08:00–22:00','08:00–22:00','08:00–23:00','08:00–23:00','07:30–15:30','כשעה אחרי צאת שבת – 23:00'];
+var DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+function hours(){
+  var d=new Date().getDay(),T=$('hT');T.textContent='';
+  $('hNow').textContent='שעות הסניף היום: '+HOURS[d];
+  DAYS.forEach(function(n,i){var r=el('tr',i===d?'today':'');r.append(el('td','','יום '+n),el('td','',HOURS[i]));T.append(r);});
+}
+hours();render();push();
+if(LIVE)setInterval(function(){if(!document.hidden)push();},12000);
+document.addEventListener('visibilitychange',function(){if(document.hidden)toCart(Object.keys(pend));else{hours();push();}});
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');if(!LIVE)$('status').textContent='צריך לפתוח מהקישור המלא';</script>
+</body>
+</html>
